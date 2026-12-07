@@ -79,13 +79,12 @@ def head(p):
 
 def header(active):
     links = ''.join(f'<a href="{f}"{" aria-current=\"page\"" if f == active else ""}>{n}</a>' for f, n, _ in NAV)
-    dlinks = ''.join(f'<a href="{f}">{n}</a>' for f, n, _ in NAV)
+    dlinks = ''.join(f'<a href="{f}"{" aria-current=\"page\"" if f == active else ""}>{n}</a>' for f, n, _ in NAV) + '<a href="inquire.html">Inquire</a>'
     return f'''<header class="hdr">
  <div class="wrap">
   <a class="brand" href="index.html" aria-label="Little Raccoon Key, home"><img class="d" src="assets/img/logo-dark.png" width="518" height="109" alt="Little Raccoon Key"></a>
-  <nav class="nav" aria-label="Primary">{links}</nav>
   <a class="btn btn-gold" href="inquire.html" data-cta="header-inquire"{" aria-current=\"page\"" if active=="inquire.html" else ""}>Inquire</a>
-  <button class="menu-btn" aria-expanded="false" aria-controls="drawer" aria-label="Open menu"><span></span><span></span></button>
+  <button class="menu-btn" aria-expanded="false" aria-controls="drawer" aria-label="Open menu"><span class="menu-word">Menu</span><span class="bars"><span></span><span></span></span></button>
  </div>
 </header>
 <div class="drawer" id="drawer" aria-hidden="true">
@@ -736,7 +735,6 @@ def page_inquire():
  <div class="formcol">
 ''' + f'''
  <form class="form" id="inquiry" novalidate data-itins='{E(itin_names)}'>
-  <div class="preview-banner" hidden role="note"><strong>Preview mode.</strong> This form is not connected yet, so nothing you enter is sent. To reach us now, email <a href="mailto:{CONTACT['email']}">{CONTACT['email']}</a>.</div>
   <div class="form-alert" role="alert"></div>
   <fieldset>
    <legend>What would you like to plan?</legend>
@@ -819,8 +817,12 @@ def page_inquire():
   <p class="lede" data-done="partnership">Our partnerships team will reply to <span data-email></span> to arrange an introductory conversation about your guests.</p>
   <p>If your date is close or you would like to talk sooner, write to <a href="mailto:{CONTACT['email']}">{CONTACT['email']}</a>.</p>
   <div class="btn-row"><a class="btn btn-line" href="experiences.html">Keep exploring</a></div>
-  <p class="preview-note" hidden><strong>Preview mode: nothing was sent.</strong> This staging copy is not connected. Below is the email the live site will deliver to {CONTACT['email']}.</p>
-  <details hidden><summary>The email your inbox and agent will receive</summary><pre></pre></details>
+  <div class="handoff" hidden>
+   <p><strong>One last step:</strong> your email app has opened with your inquiry addressed to <a href="mailto:{CONTACT['email']}">{CONTACT['email']}</a>. Press <strong>Send</strong> in your email app to deliver it.</p>
+   <p class="small muted">If no email window appeared, copy your inquiry below and email it to {CONTACT['email']}.</p>
+   <div class="btn-row" style="margin-top:12px"><button type="button" class="btn btn-gold copy-inq">Copy my inquiry</button><a class="btn btn-line mail-again" href="mailto:{CONTACT['email']}">Open email again</a></div>
+   <pre></pre>
+  </div>
  </div>
  </div>
 </div></section>
@@ -894,7 +896,7 @@ def main():
     open(os.path.join(ROOT, 'docs', 'FAQ_PENDING_APPROVAL.md'), 'w').write('\n'.join(pend))
     import glob
     if not __import__('os').path.exists(os.path.join(ROOT, 'assets/config.js')) or "inquiryEndpoint: ''" in open(os.path.join(ROOT, 'assets/config.js')).read():
-        print('NOTE: inquiryEndpoint is empty, so the form runs in clearly labelled PREVIEW MODE. See docs/BACKEND_SETUP.md.')
+        print('NOTE: inquiryEndpoint is empty, so inquiries open the visitor\'s email app addressed to hello@. Connect the Apps Script for direct delivery (docs/BACKEND_SETUP.md).')
     print('built', len(urls), 'pages ->', DIST, f'(mode={MODE})')
 
 if __name__ == '__main__':
