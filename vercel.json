@@ -1,0 +1,183 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "buildCommand": "if command -v python3 >/dev/null 2>&1; then python3 build.py --vercel; else echo 'python3 not available: deploying the committed dist/ build'; fi",
+  "outputDirectory": "dist",
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "redirects": [
+    {
+      "source": "/about-little-raccoon-key",
+      "destination": "/the-island",
+      "statusCode": 301
+    },
+    {
+      "source": "/about",
+      "destination": "/the-island",
+      "statusCode": 301
+    },
+    {
+      "source": "/why-us",
+      "destination": "/the-island",
+      "statusCode": 301
+    },
+    {
+      "source": "/about-glamping-georgia",
+      "destination": "/the-island",
+      "statusCode": 301
+    },
+    {
+      "source": "/glamping-georgia",
+      "destination": "/experiences",
+      "statusCode": 301
+    },
+    {
+      "source": "/best-glamping-place",
+      "destination": "/experiences",
+      "statusCode": 301
+    },
+    {
+      "source": "/island-rentals",
+      "destination": "/experiences",
+      "statusCode": 301
+    },
+    {
+      "source": "/explore-tours-glamping-georgia",
+      "destination": "/experiences",
+      "statusCode": 301
+    },
+    {
+      "source": "/glamping-day-trip-in-georgia",
+      "destination": "/private-events",
+      "statusCode": 301
+    },
+    {
+      "source": "/beach-glamping-in-georgia",
+      "destination": "/",
+      "statusCode": 301
+    },
+    {
+      "source": "/elopements",
+      "destination": "/private-events",
+      "statusCode": 301
+    },
+    {
+      "source": "/contact-for-beach-camping-island-rentals",
+      "destination": "/inquire",
+      "statusCode": 301
+    },
+    {
+      "source": "/availability-for-booking",
+      "destination": "/inquire",
+      "statusCode": 301
+    },
+    {
+      "source": "/our-menu",
+      "destination": "/experiences#private-chef",
+      "statusCode": 301
+    },
+    {
+      "source": "/menu",
+      "destination": "/experiences#private-chef",
+      "statusCode": 301
+    },
+    {
+      "source": "/product/day-trip-to-little-raccoon-key",
+      "destination": "/experiences#private-island-days",
+      "statusCode": 301
+    },
+    {
+      "source": "/product/little-raccoon-key-fishing-history-tour",
+      "destination": "/experiences#fishing",
+      "statusCode": 301
+    },
+    {
+      "source": "/product/kayaking-tour",
+      "destination": "/experiences#fishing",
+      "statusCode": 301
+    },
+    {
+      "source": "/product/chef-prepared-meals",
+      "destination": "/experiences#private-chef",
+      "statusCode": 301
+    },
+    {
+      "source": "/product/island-private-chef",
+      "destination": "/experiences#private-chef",
+      "statusCode": 301
+    },
+    {
+      "source": "/product/glamping",
+      "destination": "/experiences",
+      "statusCode": 301
+    },
+    {
+      "source": "/product-category/:path*",
+      "destination": "/experiences",
+      "statusCode": 301
+    },
+    {
+      "source": "/shop-2",
+      "destination": "/experiences",
+      "statusCode": 301
+    },
+    {
+      "source": "/shop",
+      "destination": "/experiences",
+      "statusCode": 301
+    },
+    {
+      "source": "/cart",
+      "destination": "/inquire",
+      "statusCode": 301
+    },
+    {
+      "source": "/checkout",
+      "destination": "/inquire",
+      "statusCode": 301
+    },
+    {
+      "source": "/my-account",
+      "destination": "/inquire",
+      "statusCode": 301
+    },
+    {
+      "source": "/dop-test",
+      "destination": "/",
+      "statusCode": 301
+    },
+    {
+      "source": "/index",
+      "destination": "/",
+      "statusCode": 301
+    }
+  ],
+  "headers": [
+    {
+      "source": "/assets/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "SAMEORIGIN"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+# For Apache/LiteSpeed hosting (current host). Clean URLs + 301s from the old WordPress URLs.
+Options -MultiViews
+RewriteEngine On
+RewriteCond %{HTTPS} off
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
+RewriteRule ^ https://%1%{REQUEST_URI} [L,R=301]
+
+RewriteRule ^about-little-raccoon-key/?$ /the-island [R=301,L,NE]
+RewriteRule ^about/?$ /the-island [R=301,L,NE]
+RewriteRule ^why-us/?$ /the-island [R=301,L,NE]
+RewriteRule ^about-glamping-georgia/?$ /the-island [R=301,L,NE]
+RewriteRule ^glamping-georgia/?$ /experiences [R=301,L,NE]
+RewriteRule ^best-glamping-place/?$ /experiences [R=301,L,NE]
+RewriteRule ^island-rentals/?$ /experiences [R=301,L,NE]
+RewriteRule ^explore-tours-glamping-georgia/?$ /experiences [R=301,L,NE]
+RewriteRule ^glamping-day-trip-in-georgia/?$ /private-events [R=301,L,NE]
+RewriteRule ^beach-glamping-in-georgia/?$ / [R=301,L,NE]
+RewriteRule ^elopements/?$ /private-events [R=301,L,NE]
+RewriteRule ^contact-for-beach-camping-island-rentals/?$ /inquire [R=301,L,NE]
+RewriteRule ^availability-for-booking/?$ /inquire [R=301,L,NE]
+RewriteRule ^our-menu/?$ /experiences#private-chef [R=301,L,NE]
+RewriteRule ^menu/?$ /experiences#private-chef [R=301,L,NE]
+RewriteRule ^product/day-trip-to-little-raccoon-key/?$ /experiences#private-island-days [R=301,L,NE]
+RewriteRule ^product/little-raccoon-key-fishing-history-tour/?$ /experiences#fishing [R=301,L,NE]
+RewriteRule ^product/kayaking-tour/?$ /experiences#fishing [R=301,L,NE]
+RewriteRule ^product/chef-prepared-meals/?$ /experiences#private-chef [R=301,L,NE]
+RewriteRule ^product/island-private-chef/?$ /experiences#private-chef [R=301,L,NE]
+RewriteRule ^product/glamping/?$ /experiences [R=301,L,NE]
+RewriteRule ^product-category/.*/?$ /experiences [R=301,L,NE]
+RewriteRule ^shop-2/?$ /experiences [R=301,L,NE]
+RewriteRule ^shop/?$ /experiences [R=301,L,NE]
+RewriteRule ^cart/?$ /inquire [R=301,L,NE]
+RewriteRule ^checkout/?$ /inquire [R=301,L,NE]
+RewriteRule ^my-account/?$ /inquire [R=301,L,NE]
+RewriteRule ^dop-test/?$ / [R=301,L,NE]
+
+# /page -> page.html (clean URLs)
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{REQUEST_FILENAME}.html -f
+RewriteRule ^(.+?)/?$ $1.html [L]
+RewriteCond %{THE_REQUEST} \s/+(.+?)\.html[\s?] [NC]
+RewriteRule ^ /%1 [R=301,L]
+
+ErrorDocument 404 /404.html
+
+<IfModule mod_expires.c>
+ExpiresActive On
+ExpiresByType image/webp "access plus 1 year"
+ExpiresByType image/png "access plus 1 year"
+ExpiresByType text/css "access plus 1 month"
+ExpiresByType application/javascript "access plus 1 month"
+</IfModule>
+<IfModule mod_headers.c>
+Header always set X-Content-Type-Options "nosniff"
+Header always set Referrer-Policy "strict-origin-when-cross-origin"
+Header always set X-Frame-Options "SAMEORIGIN"
+</IfModule>

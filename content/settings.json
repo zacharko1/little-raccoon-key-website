@@ -1,0 +1,105 @@
+{
+  "_readme": "Owner-controlled content. Anything marked verified:false or approved:false is NOT published. Change a value, run `python3 build.py`, redeploy.",
+
+  "island_location": {
+    "_note": "Exact position of Little Raccoon Key for the regional map. Paste coordinates from a Google Maps pin and set verified to true.",
+    "lat": null,
+    "lon": null,
+    "verified": false
+  },
+  "departure_point": {
+    "_note": "Marina used for crossings. Shown on the map and in the FAQ once verified.",
+    "name": "",
+    "lat": null,
+    "lon": null,
+    "verified": false
+  },
+
+  "capacity": {
+    "_note": "Owner-approved maximum group size. Leave null until confirmed; the form then asks for an approximate number without stating a limit.",
+    "max_guests": null
+  },
+
+  "pricing": {
+    "_note": "Public prices are emitted into the HTML only when approved is true. Keys are experience slugs.",
+    "approved": false,
+    "items": {}
+  },
+
+  "brochures": {
+    "_note": "Put approved PDFs in assets/docs/ and enter the file name. A download button appears only if the file exists.",
+    "partnership": "",
+    "events": ""
+  },
+
+  "legal": {
+    "_note": "Pages are published only when approved. Draft privacy notice: content/legal/privacy-policy.html. Booking terms must come from the owner or counsel.",
+    "privacy_policy_approved": false,
+    "booking_terms_approved": false
+  },
+
+  "testimonials": [],
+  "_testimonials_example": {"quote": "Exact words, with written permission", "name": "First name or initials", "context": "Corporate outing, May 2027", "approved": true},
+
+  "case_studies": [],
+  "_case_studies_example": {"title": "Club member oyster roast", "client": "Name only with permission", "date": "2027-04", "guests": "Approximate number", "summary": "Two or three factual sentences.", "photo": "slug-of-a-photo-in-assets/photos", "approved": true},
+
+  "press": [],
+  "_press_example": {"outlet": "Travel + Leisure", "title": "Exact article title", "url": "https://...", "year": 2024, "approved": true},
+
+  "faq": [
+    {"q": "How do we book a visit?", "verified": true,
+     "a": "Every visit is arranged by private inquiry. Tell us what you have in mind and our team will reply personally with ideas, availability and a written proposal. There is no online booking or public calendar."},
+    {"q": "Can we stay overnight on the island?", "verified": true,
+     "a": "No. Little Raccoon Key hosts daytime experiences and gatherings only. Overnight accommodation is not offered."},
+    {"q": "How do we get to the island?", "verified": true,
+     "a": "By boat. Every experience includes transportation to and from the island, arranged with our Golden Isles operating partners. Your departure point and timing are confirmed in your proposal."},
+    {"q": "Is the island private?", "verified": true,
+     "a": "Yes. Little Raccoon Key is a privately owned island, and visits are by arrangement only."},
+    {"q": "What food and drink can you arrange?", "verified": true,
+     "a": "Culinary experiences are planned with you and can include oyster roasts, Low Country boils and private chef service on the island."},
+    {"q": "Can events be customized?", "verified": true,
+     "a": "Yes. Every experience and event is planned around your group, including transportation, food, activities and the itinerary for the day."},
+    {"q": "Are children and families welcome?", "verified": true,
+     "a": "Yes. Families are among our guests, and experiences can be shaped around younger explorers."},
+    {"q": "What should we wear?", "verified": true,
+     "a": "Dress for a day outdoors on the coast. Oyster shell is sharp, so closed-toe water shoes or boots are recommended for walking on the reefs."},
+
+    {"q": "Will we have the island to ourselves?", "verified": false,
+     "draft": "Yes. The island is reserved for one private group at a time.",
+     "confirm": "Is exclusivity guaranteed for every booking, including smaller experiences?"},
+    {"q": "How many guests can you host?", "verified": false,
+     "draft": "We comfortably host groups of up to [N] guests on the island. Larger gatherings may be possible with additional planning.",
+     "confirm": "Approved maximum group size, and any limit set by boat capacity or permits."},
+    {"q": "How long does an experience last?", "verified": false,
+     "draft": "Most experiences last three to five hours, including the boat crossing. Longer days can be arranged.",
+     "confirm": "Typical durations (the previous website listed 3, 4 and 5 hour tours)."},
+    {"q": "Where do we depart from?", "verified": false,
+     "draft": "Crossings depart from [marina], about ten minutes by boat from the island.",
+     "confirm": "Departure marina(s). The previous website named Jekyll Harbor Marina and Jekyll Wharf; jekyllisland.com describes a 15-minute ride rather than 10."},
+    {"q": "What happens if the weather or tides change our plans?", "verified": false,
+     "draft": "Every day on the island is planned around the tides. If weather makes a crossing unsafe, we will reschedule or adjust your plans with you.",
+     "confirm": "Weather policy, reschedule rules, and whether a weather tent is still provided."},
+    {"q": "Is the island accessible? How do we board?", "verified": false,
+     "draft": "Guests board from a marina dock and step ashore onto the shell beach. Please tell us about any mobility needs so we can plan accordingly.",
+     "confirm": "Boarding method, beach landing, ramps, and what assistance can be offered."},
+    {"q": "Are there restrooms on the island?", "verified": false,
+     "draft": "[Describe facilities.]",
+     "confirm": "Restroom facilities available to day guests and event groups."},
+    {"q": "Can we bring or serve alcohol?", "verified": false,
+     "draft": "[Describe policy.]",
+     "confirm": "BYOB rules, licensed bar service, age requirements, and any vessel restrictions."},
+    {"q": "Can you accommodate dietary requirements?", "verified": false,
+     "draft": "Yes. Share any dietary needs in your inquiry and your chef will plan the menu around them.",
+     "confirm": "Which needs can be met (allergies, vegetarian, gluten-free) and any limits."},
+    {"q": "Can we bring our own vendors?", "verified": false,
+     "draft": "[Describe policy for planners, photographers, florists, musicians and caterers.]",
+     "confirm": "Outside vendor policy, insurance requirements, and approval process."},
+    {"q": "What are your deposit and cancellation terms?", "verified": false,
+     "draft": "Terms are included in your written proposal.",
+     "confirm": "Deposit amount and timing, cancellation and weather refund rules. These belong in approved booking terms."},
+    {"q": "How far ahead should we plan?", "verified": false,
+     "draft": "We recommend inquiring [X] weeks ahead for experiences and [Y] months ahead for events.",
+     "confirm": "Recommended lead times by inquiry type and season."}
+  ]
+}
