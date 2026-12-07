@@ -851,8 +851,13 @@ def write_map_svg(path):
 
 PAGE_FILES = ['index', 'the-island', 'experiences', 'private-events', 'partnerships', 'gallery', 'inquire', 'privacy', 'terms', '404']
 
+ASSET_VER = {}
+
 def finalize(html_text):
-    """Production and staging use root-relative clean URLs (/the-island); preview keeps relative .html links."""
+    """Production and staging use root-relative clean URLs (/the-island); preview keeps relative .html links.
+    CSS and JS links carry a content fingerprint (?v=…) so browsers always fetch a changed file."""
+    for name, v in ASSET_VER.items():
+        html_text = html_text.replace(f'"assets/{name}"', f'"assets/{name}?v={v}"')
     if MODE == 'preview': return html_text
     pat = '|'.join(PAGE_FILES)
     html_text = re.sub(r'href="index\.html(#[^"]*)?"', lambda m: f'href="/{m.group(1) or ""}"', html_text)
@@ -866,6 +871,9 @@ def main():
     os.makedirs(DIST)
     shutil.copytree(os.path.join(ROOT, 'assets'), os.path.join(DIST, 'assets'), ignore=shutil.ignore_patterns('meta.json', '*.txt'))
     write_map_svg(os.path.join(DIST, 'assets/img/golden-isles-map.svg'))
+    import hashlib
+    for name in ('site.css', 'site.js', 'config.js'):
+        ASSET_VER[name] = hashlib.sha1(open(os.path.join(DIST, 'assets', name), 'rb').read()).hexdigest()[:10]
     pages = list(PAGES) + ([page_privacy] if SET['legal']['privacy_policy_approved'] else [])
     urls = []
     for fn in pages:
@@ -879,7 +887,7 @@ def main():
     if MODE == 'production':
         open(os.path.join(DIST, 'sitemap.xml'), 'w').write(sm)
         open(os.path.join(DIST, 'robots.txt'), 'w').write(f'User-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\n')
-        open(os.path.join(DIST, '_headers'), 'w').write('/assets/*\n  Cache-Control: public, max-age=31536000, immutable\n/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n')
+        open(os.path.join(DIST, '_headers'), 'w').write('/assets/photos/*\n  Cache-Control: public, max-age=31536000, immutable\n/assets/fonts/*\n  Cache-Control: public, max-age=31536000, immutable\n/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n')
     else:
         open(os.path.join(DIST, 'robots.txt'), 'w').write('User-agent: *\nDisallow: /\n')
         open(os.path.join(DIST, '_headers'), 'w').write('/*\n  X-Robots-Tag: noindex, nofollow\n')
@@ -887,6 +895,7 @@ def main():
         for f in ('_redirects', '.htaccess'):
             shutil.copy(os.path.join(ROOT, 'deploy', f), DIST)
         nf = open(os.path.join(ROOT, 'deploy', '404.html')).read()
+        nf = nf.replace('/assets/site.css"', f'/assets/site.css?v={ASSET_VER["site.css"]}"')
         open(os.path.join(DIST, '404.html'), 'w').write(nf.replace('<meta name="robots" content="noindex">', '<meta name="robots" content="noindex">'))
     # owner checklist of unpublished FAQ answers, kept outside the public site
     pend = ['# FAQ answers awaiting owner confirmation', '', 'These are NOT published. Confirm the facts, edit the draft, set "verified": true and replace "draft" with "a" in content/settings.json.', '']
