@@ -61,7 +61,10 @@ Gmail quota on Google Workspace is about 1,500 recipients per day, far above the
 
 - **Subject:** `[LRK Inquiry] <Plan Your Experience | Inquire About an Event | Explore a Partnership> | <First Last> | <Organization, if any> | <YYYY-MM-DD, if any>`
 - **Reply-To:** the visitor's email. Replies from you or the agent go straight to them.
-- **Body:** a readable summary, then a JSON block between `--- LRK-INQUIRY-JSON ---` and `--- END ---`.
+- **Body (since December 6, 2026) has three parts:**
+  - **HTML** — the branded notification people see (logo, Guest or Contact Information, Experience / Event / Partnership Details, Guest Message, Lead Source, and Reply and Call buttons). Empty fields are hidden. It never shows raw JSON.
+  - **Plain text** — unchanged: a readable summary, then a JSON block between `--- LRK-INQUIRY-JSON ---` and `--- END ---`. Tools that read the plain-text part keep working as before.
+  - **Attachment** `lrk-inquiry-<submission_id>.json` — the same JSON as a file.
 
 JSON keys (V2 keys unchanged; V3 keys are **additions only**, so existing parsers keep working):
 
@@ -72,8 +75,19 @@ V3 additions: job_title, partner_frequency, itinerary, referral_id, utm_source, 
 utm_term, utm_content, landing_page, first_referrer, inquiry_source, submission_id
 ```
 
-**One rule for the agent:** treat emails to hello@ whose subject starts with `[LRK Inquiry]` as new website leads, parse the JSON block, reply to the Reply-To address, and use `referral_id` to credit the hospitality partner.
+**One rule for the agent:** treat emails to hello@ whose subject starts with `[LRK Inquiry]` as new website leads, parse the JSON (the attachment, or the block in the plain-text part — never the HTML), reply to the Reply-To address, and use `referral_id` to credit the hospitality partner.
 
 ## Verifying it locally (already done)
 
-`integrations/apps-script/test/harness.js` runs the real `Code.gs` under Node with Google's services mocked: `node integrations/apps-script/test/harness.js`. It covers 25 cases, including delivery, the JSON contract, duplicates, spam, validation, rate limits, Gmail failure and Turnstile. All 25 pass. This proves the logic; only step 6 above proves live delivery.
+`integrations/apps-script/test/harness.js` runs the real `Code.gs` under Node with Google's services mocked: `node integrations/apps-script/test/harness.js`. It covers 37 cases, including delivery, the JSON contract, duplicates, spam, validation, rate limits, Gmail failure and Turnstile. All 37 pass. It also writes the three sample HTML emails to `test/out/` for review. This proves the logic; only step 6 above proves live delivery.
+
+## Updating the script later (keeps the same web app URL)
+
+1. Sign in as hello@littleraccoonkey.com and open the **LRK Website Inquiries** Apps Script project.
+2. Replace everything in `Code.gs` with `integrations/apps-script/Code.gs` from this repo, then press **Save** (Cmd+S).
+3. Optional preview: choose **sendSampleEmails** in the function menu and click **Run**. Three samples (experience, event, partnership) arrive in hello@, marked safe to archive.
+4. **Deploy → Manage deployments → pencil (Edit) → Version: New version → Deploy.**
+   Do **not** use *New deployment*: that creates a new URL and the website form would stop delivering.
+5. Send one test from the website and confirm it arrives.
+
+If Google asks for permission again after a change, approve it as hello@. The December 6, 2026 update needed no new permissions.

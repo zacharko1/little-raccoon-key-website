@@ -9,7 +9,9 @@ function makeEnv(opts = {}) {
     CacheService: { getScriptCache: () => ({ get: k => cache.has(k) ? cache.get(k) : null, put: (k, v) => cache.set(k, v) }) },
     PropertiesService: { getScriptProperties: () => ({ getProperty: k => props[k] || null }) },
     LockService: { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }) },
-    Utilities: { base64EncodeWebSafe: s => Buffer.from(s).toString('base64'), sleep() {}, getUuid: () => 'uuid' },
+    Utilities: { base64EncodeWebSafe: s => Buffer.from(s).toString('base64'), sleep() {}, getUuid: () => 'uuid',
+      newBlob: (data, type, name) => ({ data, type, name }),
+      formatDate: (dt, tz, f) => new Intl.DateTimeFormat('en-US', { timeZone: tz, weekday: 'long', month: 'long', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' }).format(dt).replace(/, (\d{4}),/, ', $1 at') },
     UrlFetchApp: { fetch: () => ({ getContentText: () => JSON.stringify({ success: !!opts.turnstileOk }) }) },
     SpreadsheetApp: { openById: () => ({ getSheets: () => [{ getLastRow: () => 0, appendRow() {} }] }) },
     ContentService: { createTextOutput: t => ({ t, setMimeType() { return this; }, getContent() { return this.t; } }), MimeType: { JSON: 'json' } },
@@ -17,7 +19,7 @@ function makeEnv(opts = {}) {
   };
   vm.createContext(ctx); vm.runInContext(src, ctx);
   const post = (obj, raw) => JSON.parse(ctx.doPost({ postData: { contents: raw !== undefined ? raw : JSON.stringify(obj) } }).getContent());
-  return { post, sent };
+  return { post, sent, ctx };
 }
 const base = (o = {}) => Object.assign({ inquiry_type: 'experience', first_name: 'Avery', last_name: 'Lane', email: 'avery@example.com', phone: '',
   interests: ['Sunset experiences'], guest_count: '12', details: 'Hello', submission_id: 'id-' + Math.random().toString(36).slice(2), _started: Date.now() - 10000 }, o);
@@ -77,4 +79,23 @@ E = makeEnv({ props: { TURNSTILE_SECRET: 'x' }, turnstileOk: true }); r = E.post
 t('Turnstile enabled and passed -> delivered', r.ok === true && E.sent.length === 1);
 E = makeEnv({ props: { TO_EMAIL: 'ops@littleraccoonkey.com' } }); E.post(base());
 t('TO_EMAIL property overrides recipient', E.sent[0][0] === 'ops@littleraccoonkey.com');
+// ---- V4: branded HTML email ----
+E = makeEnv(); E.post(base({ details: 'Hi <script>alert(1)</script> & welcome' }));
+let [, , plain, o] = E.sent[0];
+t('HTML part present and branded', /<html/.test(o.htmlBody) && o.htmlBody.includes('#35454B') && o.htmlBody.includes('logo-light.png'));
+t('no raw JSON in HTML', !o.htmlBody.includes('LRK-INQUIRY-JSON') && !o.htmlBody.includes('"inquiry_type"'));
+t('plain-text part unchanged: summary + JSON block for the agent', plain.startsWith('Inquiry type:') && plain.includes('--- LRK-INQUIRY-JSON ---') && plain.includes('--- END ---'));
+t('JSON attachment parses and matches', JSON.parse(o.attachments[0].data).submission_id === JSON.parse(plain.split('--- LRK-INQUIRY-JSON ---')[1].split('--- END ---')[0]).submission_id && o.attachments[0].name.endsWith('.json'));
+t('visitor text is escaped in HTML', !o.htmlBody.includes('<script>alert') && o.htmlBody.includes('&lt;script&gt;'));
+t('reply button targets the guest', o.htmlBody.includes('href="mailto:avery@example.com?subject='));
+t('Reply-To still the guest', o.replyTo === 'avery@example.com');
+t('empty fields hidden (no phone row, no budget row, no lead source)', !o.htmlBody.includes('>Phone<') && !o.htmlBody.includes('Estimated budget') && !o.htmlBody.includes('Lead Source'));
+E = makeEnv(); E.ctx.sendSampleEmails();
+t('3 sample emails sent (experience, event, partnership)', E.sent.length === 3);
+const fs2 = require('fs'); const out = require('path').join(__dirname, 'out'); fs2.mkdirSync(out, { recursive: true });
+E.sent.forEach(([to, subj, body, opt], i) => fs2.writeFileSync(require('path').join(out, ['experience', 'event', 'partnership'][i] + '.html'), opt.htmlBody));
+const [ex, ev, pa] = E.sent.map(x => x[3].htmlBody);
+t('experience layout: Experience Details + sample day + lead source', ex.includes('Experience Details') && ex.includes('A Taste of the Coast') && ex.includes('Lead Source') && ex.includes('jekyll-island-club'));
+t('event layout: Event Details + occasion, no lead source without attribution except heard-about', ev.includes('Event Details') && ev.includes('Occasion') && ev.includes('Search engine') && !ev.includes('Call Marcus'));
+t('partnership layout: Contact Information + title + frequency, no date/guests/budget', pa.includes('Contact Information') && pa.includes('Director of Guest Experiences') && pa.includes('Monthly') && !pa.includes('Guest count') && !pa.includes('Estimated budget'));
 console.log(`\n${pass} passed, ${failN} failed`); process.exit(failN ? 1 : 0);
