@@ -1,7 +1,7 @@
 /* Little Raccoon Key — site behaviour. Owner settings live in assets/config.js (window.LRK_CONFIG). */
 {
 const CFG = Object.assign({
-  inquiryEndpoint: '',        // Google Apps Script web-app URL (docs/BACKEND_SETUP.md). Blank = clearly labelled preview mode.
+  inquiryEndpoint: '',        // Google Apps Script web-app URL (docs/BACKEND_SETUP.md). Blank = inquiries open the visitor's email app, pre-addressed to hello@.
   inquiryEmail: 'hello@littleraccoonkey.com',
   gaMeasurementId: '',        // GA4 measurement ID, e.g. G-XXXXXXX. Blank = no analytics script, no cookies.
   turnstileSiteKey: '',       // optional Cloudflare Turnstile site key (public). Blank = honeypot + timing + server rate limits only.
@@ -122,13 +122,13 @@ if (masonry) {
 const form = document.getElementById('inquiry');
 if (form) {
   const $ = (n) => form.querySelector(`[name="${n}"]`);
-  const PREVIEW = !CFG.inquiryEndpoint;
+  // No endpoint configured yet: inquiries are handed to the visitor's email app, addressed to hello@, fully pre-written.
+  const EMAIL_MODE = !CFG.inquiryEndpoint;
   const submitBtn = form.querySelector('[type=submit]');
-  const btnLabel = PREVIEW ? 'Preview submission (not sent)' : 'Send inquiry';
+  const btnLabel = 'Send inquiry';
   submitBtn.textContent = btnLabel;
-  if (PREVIEW) form.querySelector('.preview-banner').hidden = false;
   $('_started').value = String(Date.now());
-  if (CFG.turnstileSiteKey && !PREVIEW) {   // optional bot check, loaded only when configured
+  if (CFG.turnstileSiteKey && !EMAIL_MODE) {   // optional bot check, loaded only when configured
     const w = document.createElement('div'); w.className = 'cf-turnstile'; w.dataset.sitekey = CFG.turnstileSiteKey; w.style.margin = '0 0 18px';
     form.querySelector('.submit').before(w);
     const t = document.createElement('script'); t.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js'; t.async = true; t.defer = true; document.head.appendChild(t);
@@ -227,7 +227,7 @@ if (form) {
     };
   };
 
-  const emailPreview = (p) => [
+  const emailPreview = (p, compact) => [
     `To: ${CFG.inquiryEmail}`,
     `Reply-To: ${p.first_name} ${p.last_name} <${p.email}>`,
     `Subject: [LRK Inquiry] ${p.inquiry_label} | ${p.first_name} ${p.last_name}${p.organization ? ' | ' + p.organization : ''}${p.preferred_date ? ' | ' + p.preferred_date : ''}`,
@@ -252,7 +252,7 @@ if (form) {
     'Details:', p.details || '—',
     '',
     '--- LRK-INQUIRY-JSON ---',
-    JSON.stringify(Object.fromEntries(Object.entries(p).filter(([k]) => !k.startsWith('_'))), null, 2),
+    JSON.stringify(Object.fromEntries(Object.entries(p).filter(([k]) => !k.startsWith('_') && (!compact || (p[k] !== '' && !(Array.isArray(p[k]) && !p[k].length))))), null, compact ? 0 : 2),
     '--- END ---',
   ].filter(x => x !== null).join('\n');
 
@@ -278,8 +278,21 @@ if (form) {
     }
     const p = collect();
     if (p._hp || Date.now() - p._started < 2500) { sent = true; return finish(p, false); }  // likely automated: show thanks, send nothing
-    sending = true; submitBtn.disabled = true; submitBtn.textContent = PREVIEW ? 'Preparing preview…' : 'Sending your inquiry…';
-    if (PREVIEW) { sending = false; sent = true; track('inquiry_preview', { inquiry_type: p.inquiry_type }); return finish(p, true); }
+    sending = true; submitBtn.disabled = true; submitBtn.textContent = EMAIL_MODE ? 'Opening your email…' : 'Sending your inquiry…';
+    if (EMAIL_MODE) {
+      const text = emailPreview(p, true);
+      const subject = text.split('\n').find(l => l.startsWith('Subject: ')).slice(9);
+      let body = text.split('\n').slice(4).join('\n');
+      const mk = (b) => 'mailto:' + CFG.inquiryEmail + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(b);
+      // keep the link within what every email app accepts (~2,000 characters): drop the data block first, then shorten notes
+      if (mk(body).length > 1900) body = body.split('\n--- LRK-INQUIRY-JSON ---')[0];
+      while (mk(body).length > 1900 && body.length > 400) body = body.slice(0, -120).replace(/\s+\S*$/, '') + ' […]';
+      const href = mk(body);
+      sending = false; sent = true;
+      track('inquiry_email_handoff', { inquiry_type: p.inquiry_type });
+      window.location.href = href;
+      return finish(p, true, href, body);
+    }
     let out = null;
     try {
       const ctrl = new AbortController(); const timer = setTimeout(() => ctrl.abort(), 20000);
@@ -299,15 +312,22 @@ if (form) {
     showError(out && out.error ? out.error : 'Your inquiry could not be sent just now. Please try again in a moment.');
   });
 
-  function finish(p, preview) {
+  function finish(p, handoff, href, body) {
     const done = document.querySelector('.done');
     done.querySelector('[data-first]').textContent = p.first_name || 'there';
     done.querySelectorAll('[data-email]').forEach(el => el.textContent = p.email);
     done.querySelectorAll('[data-done]').forEach(el => el.classList.toggle('on', el.dataset.done === p.inquiry_type));
-    done.querySelector('pre').textContent = emailPreview(p);
-    done.querySelector('.preview-note').hidden = !preview;
-    done.querySelector('details').hidden = !preview;
-    done.querySelector('details').open = preview;
+    const ho = done.querySelector('.handoff');
+    done.querySelector('.kicker').textContent = handoff ? 'Almost there' : 'Inquiry received';
+    ho.hidden = !handoff;
+    done.querySelectorAll('[data-done]').forEach(el => { if (handoff) el.classList.remove('on'); });
+    if (handoff) {
+      ho.querySelector('pre').textContent = 'To: ' + CFG.inquiryEmail + '\n' + body;
+      ho.querySelector('.mail-again').href = href;
+      ho.querySelector('.copy-inq').addEventListener('click', async (ev) => {
+        try { await navigator.clipboard.writeText('To: ' + CFG.inquiryEmail + '\n' + body); ev.target.textContent = 'Copied'; } catch (e) { ev.target.textContent = 'Select the text below to copy'; }
+      });
+    }
     form.hidden = true; done.classList.add('show');
     done.scrollIntoView({ behavior: 'smooth', block: 'start' });
     done.querySelector('h2').focus();

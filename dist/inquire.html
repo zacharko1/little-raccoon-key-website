@@ -158,14 +158,13 @@
 <header class="hdr">
  <div class="wrap">
   <a class="brand" href="/" aria-label="Little Raccoon Key, home"><img class="d" src="/assets/img/logo-dark.png" width="518" height="109" alt="Little Raccoon Key"></a>
-  <nav class="nav" aria-label="Primary"><a href="/">Home</a><a href="/the-island">The Island</a><a href="/experiences">Experiences</a><a href="/private-events">Private Events</a><a href="/partnerships">Partnerships</a><a href="/gallery">Gallery</a></nav>
   <a class="btn btn-gold" href="/inquire" data-cta="header-inquire" aria-current="page">Inquire</a>
-  <button class="menu-btn" aria-expanded="false" aria-controls="drawer" aria-label="Open menu"><span></span><span></span></button>
+  <button class="menu-btn" aria-expanded="false" aria-controls="drawer" aria-label="Open menu"><span class="menu-word">Menu</span><span class="bars"><span></span><span></span></span></button>
  </div>
 </header>
 <div class="drawer" id="drawer" aria-hidden="true">
  <div class="drawer-top"><img src="/assets/img/logo-light.png" width="518" height="109" alt="Little Raccoon Key"><button class="drawer-close" aria-label="Close menu">&times;</button></div>
- <nav aria-label="Mobile"><a href="/">Home</a><a href="/the-island">The Island</a><a href="/experiences">Experiences</a><a href="/private-events">Private Events</a><a href="/partnerships">Partnerships</a><a href="/gallery">Gallery</a></nav>
+ <nav aria-label="Mobile"><a href="/">Home</a><a href="/the-island">The Island</a><a href="/experiences">Experiences</a><a href="/private-events">Private Events</a><a href="/partnerships">Partnerships</a><a href="/gallery">Gallery</a><a href="/inquire">Inquire</a></nav>
  <a class="btn btn-gold" href="/inquire" data-cta="drawer-inquire">Plan Your Experience</a>
  <p class="small">A private island in Georgia&rsquo;s Golden Isles<br>hello@littleraccoonkey.com</p>
 </div>
@@ -181,7 +180,6 @@
  <div class="formcol">
 
  <form class="form" id="inquiry" novalidate data-itins='{&quot;taste-of-the-coast&quot;: &quot;A Taste of the Coast&quot;, &quot;golden-hour&quot;: &quot;Golden Hour on the Key&quot;, &quot;discover-the-key&quot;: &quot;Discover the Key&quot;}'>
-  <div class="preview-banner" hidden role="note"><strong>Preview mode.</strong> This form is not connected yet, so nothing you enter is sent. To reach us now, email <a href="mailto:hello@littleraccoonkey.com">hello@littleraccoonkey.com</a>.</div>
   <div class="form-alert" role="alert"></div>
   <fieldset>
    <legend>What would you like to plan?</legend>
@@ -264,8 +262,12 @@
   <p class="lede" data-done="partnership">Our partnerships team will reply to <span data-email></span> to arrange an introductory conversation about your guests.</p>
   <p>If your date is close or you would like to talk sooner, write to <a href="mailto:hello@littleraccoonkey.com">hello@littleraccoonkey.com</a>.</p>
   <div class="btn-row"><a class="btn btn-line" href="/experiences">Keep exploring</a></div>
-  <p class="preview-note" hidden><strong>Preview mode: nothing was sent.</strong> This staging copy is not connected. Below is the email the live site will deliver to hello@littleraccoonkey.com.</p>
-  <details hidden><summary>The email your inbox and agent will receive</summary><pre></pre></details>
+  <div class="handoff" hidden>
+   <p><strong>One last step:</strong> your email app has opened with your inquiry addressed to <a href="mailto:hello@littleraccoonkey.com">hello@littleraccoonkey.com</a>. Press <strong>Send</strong> in your email app to deliver it.</p>
+   <p class="small muted">If no email window appeared, copy your inquiry below and email it to hello@littleraccoonkey.com.</p>
+   <div class="btn-row" style="margin-top:12px"><button type="button" class="btn btn-gold copy-inq">Copy my inquiry</button><a class="btn btn-line mail-again" href="mailto:hello@littleraccoonkey.com">Open email again</a></div>
+   <pre></pre>
+  </div>
  </div>
  </div>
 </div></section>

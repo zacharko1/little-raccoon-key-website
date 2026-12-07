@@ -1,7 +1,8 @@
 /* Owner-controlled runtime settings. Change a value, save, redeploy. Nothing secret belongs in this file: it is public. */
 window.LRK_CONFIG = {
-  // Google Apps Script web-app URL (docs/BACKEND_SETUP.md, step 3).
-  // While blank, the inquiry form shows a "Preview mode" banner and a "Preview submission (not sent)" button, and sends nothing.
+  // Google Apps Script web-app URL (docs/BACKEND_SETUP.md, step 4).
+  // While blank, submitting the form opens the visitor's email app with the full inquiry pre-written to hello@littleraccoonkey.com.
+  // Once set, inquiries are delivered directly to hello@ by the Apps Script with no email app needed.
   inquiryEndpoint: '',
   inquiryEmail: 'hello@littleraccoonkey.com',
 

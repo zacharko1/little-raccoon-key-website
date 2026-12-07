@@ -1,6 +1,8 @@
 # Inquiry backend: setup and activation
 
-**Status: not yet live.** The inquiry form currently runs in preview mode. It shows a "Preview mode" banner and a "Preview submission (not sent)" button, and it sends nothing. It becomes live only after the steps below are done and a real test inquiry arrives in hello@littleraccoonkey.com.
+**Current status: email handoff.** Until the Apps Script below is connected, submitting the form opens the visitor's own email app with the complete inquiry pre-written and addressed to hello@littleraccoonkey.com: the same `[LRK Inquiry]` subject, the summary, and the JSON block (dropped only if a very long inquiry would exceed email-link limits). The visitor presses Send, and the inquiry arrives from their own address. This works for anyone with an email app on their device; the confirmation page also offers **Copy my inquiry** for anyone without one.
+
+**After the steps below,** inquiries are delivered directly by Google with no email app needed. This is more reliable and is the recommended setup. Do not consider direct delivery live until a real test inquiry arrives in hello@.
 
 ## How it works
 
