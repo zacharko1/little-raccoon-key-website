@@ -1,8 +1,8 @@
 # Inquiry backend: setup and activation
 
-**Current status: email handoff.** Until the Apps Script below is connected, submitting the form opens the visitor's own email app with the complete inquiry pre-written and addressed to hello@littleraccoonkey.com: the same `[LRK Inquiry]` subject, the summary, and the JSON block (dropped only if a very long inquiry would exceed email-link limits). The visitor presses Send, and the inquiry arrives from their own address. This works for anyone with an email app on their device; the confirmation page also offers **Copy my inquiry** for anyone without one.
+**Status: live (connected December 6, 2026).** The Apps Script project **LRK Website Inquiries** runs in the hello@littleraccoonkey.com account. It is deployed as a web app (Execute as: hello@, Access: Anyone), and its URL is set in `assets/config.js`. Three real test inquiries were delivered to the hello@ inbox: from the script editor, a direct call to the endpoint, and a browser submission through the website form. Each had the `[LRK Inquiry]` subject and JSON block.
 
-**After the steps below,** inquiries are delivered directly by Google with no email app needed. This is more reliable and is the recommended setup. Do not consider direct delivery live until a real test inquiry arrives in hello@.
+To change the script later, use **Deploy → Manage deployments → Edit → New version**. This keeps the same URL. Never use **New deployment**, which creates a new URL that the website doesn't know about.
 
 ## How it works
 
